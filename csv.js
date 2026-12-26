@@ -1,0 +1,155 @@
+export function detectDelimiter(text) {
+  const candidates = [",", ";", "\t"];
+  const firstLine = String(text).replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
+  const counts = candidates.map((delimiter) => {
+    let count = 0;
+    let quoted = false;
+    for (let index = 0; index < firstLine.length; index += 1) {
+      if (firstLine[index] === '"') {
+        if (quoted && firstLine[index + 1] === '"') index += 1;
+        else quoted = !quoted;
+      } else if (!quoted && firstLine[index] === delimiter) {
+        count += 1;
+      }
+    }
+    return count;
+  });
+  return candidates[counts.indexOf(Math.max(...counts))] || ",";
+}
+
+export function parseCsv(text, delimiter = detectDelimiter(text)) {
+  const input = String(text).replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+
+  for (let index = 0; index < input.length; index += 1) {
+    const character = input[index];
+    if (quoted) {
+      if (character === '"' && input[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        field += character;
+      }
+    } else if (character === '"' && field.length === 0) {
+      quoted = true;
+    } else if (character === delimiter) {
+      row.push(field);
+      field = "";
+    } else if (character === "\n" || character === "\r") {
+      row.push(field);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      row = [];
+      field = "";
+      if (character === "\r" && input[index + 1] === "\n") index += 1;
+    } else {
+      field += character;
+    }
+  }
+
+  if (quoted) throw new Error("O arquivo termina com um campo entre aspas sem fechamento.");
+  row.push(field);
+  if (row.some((value) => value.trim() !== "")) rows.push(row);
+
+  if (rows.length < 2) throw new Error("O CSV precisa de uma linha de cabeçalho e ao menos um registro.");
+  const columnCount = Math.max(...rows.map((values) => values.length));
+  const headers = [];
+  const usedHeaders = new Map();
+  const uniqueHeaders = new Set();
+  for (let index = 0; index < columnCount; index += 1) {
+    const original = (rows[0][index] || "").trim() || `Coluna ${index + 1}`;
+    let occurrence = (usedHeaders.get(original) || 0) + 1;
+    let candidate = occurrence === 1 ? original : `${original} (${occurrence})`;
+    while (uniqueHeaders.has(candidate)) {
+      occurrence += 1;
+      candidate = `${original} (${occurrence})`;
+    }
+    usedHeaders.set(original, occurrence);
+    uniqueHeaders.add(candidate);
+    headers.push(candidate);
+  }
+  const records = rows.slice(1).map((values) =>
+    Object.fromEntries(headers.map((header, index) => [header, (values[index] || "").trim()])),
+  );
+  return { headers, records };
+}
+
+export function parseNumber(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  let text = String(value ?? "").trim();
+  if (!text) return null;
+  const isNegative = /^\(.*\)$/.test(text);
+  text = text
+    .replace(/[()]/g, "")
+    .replace(/(?:R\$|US\$|C\$|A\$|BRL|USD|EUR|GBP|CAD|AUD|JPY)/gi, "")
+    .replace(/[€£¥₹₩₽$%]/g, "")
+    .replace(/[\s\u00a0]/g, "");
+  if (!/^[+-]?[\d.,]+$/.test(text) || !/\d/.test(text)) return null;
+
+  const lastComma = text.lastIndexOf(",");
+  const lastDot = text.lastIndexOf(".");
+  if (lastComma >= 0 && lastDot >= 0) {
+    const decimalSeparator = lastComma > lastDot ? "," : ".";
+    const groupingSeparator = decimalSeparator === "," ? "." : ",";
+    text = text.split(groupingSeparator).join("");
+    if (decimalSeparator === ",") text = text.replace(",", ".");
+  } else if (lastComma >= 0) {
+    const commaCount = (text.match(/,/g) || []).length;
+    text = commaCount > 1 ? text.replace(/,/g, "") : text.replace(",", ".");
+  } else if ((text.match(/\./g) || []).length > 1) {
+    text = text.replace(/\./g, "");
+  }
+  const number = Number(text);
+  if (!Number.isFinite(number)) return null;
+  return isNegative ? -Math.abs(number) : number;
+}
+
+export function profileData(headers, records) {
+  const totalCells = headers.length * records.length;
+  let missing = 0;
+  for (const record of records) {
+    for (const header of headers) {
+      if (String(record[header] ?? "").trim() === "") missing += 1;
+    }
+  }
+  const numericColumns = headers.filter((header) => {
+    const values = records.map((record) => record[header]).filter((value) => String(value ?? "").trim() !== "");
+    return values.length > 0 && values.filter((value) => parseNumber(value) !== null).length / values.length >= 0.8;
+  });
+  return {
+    totalCells,
+    missing,
+    filled: totalCells - missing,
+    integrity: totalCells ? ((totalCells - missing) / totalCells) * 100 : 0,
+    numericColumns,
+  };
+}
+
+export function aggregateBy(records, dimension, measure) {
+  const groups = new Map();
+  for (const record of records) {
+    const category = String(record[dimension] ?? "").trim() || "Sem categoria";
+    const value = parseNumber(record[measure]);
+    if (value === null) continue;
+    groups.set(category, (groups.get(category) || 0) + value);
+  }
+  return [...groups.entries()]
+    .map(([label, value]) => ({ label, value }))
+    .sort((left, right) => right.value - left.value)
+    .slice(0, 10);
+}
+
+export function serializeCsv(headers, records) {
+  const protectFormula = (value) => {
+    const text = String(value ?? "");
+    return /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? `'${text}` : text;
+  };
+  const escape = (value) => `"${protectFormula(value).replace(/"/g, '""')}"`;
+  return [headers, ...records.map((record) => headers.map((header) => record[header] ?? ""))]
+    .map((row) => row.map(escape).join(","))
+    .join("\r\n");
+}

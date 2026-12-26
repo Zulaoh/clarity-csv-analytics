@@ -1,0 +1,11 @@
+{
+  "name": "clarity-csv-analytics",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Privacy-first CSV exploration and analytics in the browser.",
+  "scripts": {
+    "test": "node --test tests/app.test.js"
+  },
+  "license": "MIT"
+}
