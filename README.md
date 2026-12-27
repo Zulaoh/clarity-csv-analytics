@@ -78,6 +78,16 @@ npm test
 
 Cobre o leitor de CSV, os formatos de número, a proteção contra fórmulas na exportação, as regras de estoque, os filtros e a ida e volta do relatório de reposição.
 
+Os testes no navegador usam o [Playwright](https://playwright.dev/) e rodam no Chromium, no Firefox e no WebKit, o motor do Safari:
+
+```bash
+npm install
+npx playwright install
+npm run test:browser
+```
+
+Conferem um arquivo em Windows-1252, os filtros, o relatório de reposição, o bloqueio de conexões, a acessibilidade nos dois temas e a largura de celular.
+
 ## Próximos passos
 
 - Lembrar as colunas escolhidas para arquivos com o mesmo cabeçalho.
