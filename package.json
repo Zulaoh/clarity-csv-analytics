@@ -1,11 +1,15 @@
 {
   "name": "clarity-csv-analytics",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": false,
   "type": "module",
-  "description": "Privacy-first CSV exploration and analytics in the browser.",
+  "description": "Lê um CSV de estoque no navegador e mostra o que está abaixo do mínimo, em qual depósito e quanto custa repor",
   "scripts": {
-    "test": "node --test tests/"
+    "start": "npx --yes http-server -c-1 -a 127.0.0.1 -p 8000 .",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT"
 }
