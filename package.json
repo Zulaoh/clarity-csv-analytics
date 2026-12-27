@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Privacy-first CSV exploration and analytics in the browser.",
   "scripts": {
-    "test": "node --test tests/app.test.js"
+    "test": "node --test tests/"
   },
   "license": "MIT"
 }
