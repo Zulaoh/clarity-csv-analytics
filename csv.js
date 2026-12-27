@@ -75,10 +75,28 @@ export function parseCsv(text, delimiter = detectDelimiter(text)) {
   const records = rows.slice(1).map((values) =>
     Object.fromEntries(headers.map((header, index) => [header, (values[index] || "").trim()])),
   );
-  return { headers, records };
+  return { headers, records, delimiter, decimal: detectDecimal(records, delimiter) };
 }
 
-export function parseNumber(value) {
+/**
+ * "1.500" é mil e quinhentos em uma planilha brasileira e um e meio em uma americana.
+ * A resposta vem dos valores sem ambiguidade do próprio arquivo; sem nenhum, ";" indica vírgula decimal.
+ */
+function detectDecimal(records, delimiter) {
+  let comma = false;
+  let dot = false;
+  for (const record of records) {
+    for (const value of Object.values(record)) {
+      comma ||= /^\D*\d[\d.]*,\d{1,2}\D*$/.test(value);
+      dot ||= /^\D*\d[\d,]*\.\d{1,2}\D*$/.test(value);
+      if (comma && dot) return delimiter === ";" ? "," : undefined;
+    }
+  }
+  if (comma || dot) return comma ? "," : ".";
+  return delimiter === ";" ? "," : undefined;
+}
+
+export function parseNumber(value, decimal) {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   let text = String(value ?? "").trim();
   if (!text) return null;
@@ -90,6 +108,8 @@ export function parseNumber(value) {
     .replace(/[\s\u00a0]/g, "");
   if (!/^[+-]?[\d.,]+$/.test(text) || !/\d/.test(text)) return null;
 
+  if (decimal === "," && /^[+-]?\d{1,3}(\.\d{3})+$/.test(text)) text = text.replaceAll(".", "");
+  if (decimal === "." && /^[+-]?\d{1,3}(,\d{3})+$/.test(text)) text = text.replaceAll(",", "");
   const lastComma = text.lastIndexOf(",");
   const lastDot = text.lastIndexOf(".");
   if (lastComma >= 0 && lastDot >= 0) {
@@ -108,7 +128,7 @@ export function parseNumber(value) {
   return isNegative ? -Math.abs(number) : number;
 }
 
-export function profileData(headers, records) {
+export function profileData(headers, records, decimal) {
   const totalCells = headers.length * records.length;
   let missing = 0;
   for (const record of records) {
@@ -118,7 +138,7 @@ export function profileData(headers, records) {
   }
   const numericColumns = headers.filter((header) => {
     const values = records.map((record) => record[header]).filter((value) => String(value ?? "").trim() !== "");
-    return values.length > 0 && values.filter((value) => parseNumber(value) !== null).length / values.length >= 0.8;
+    return values.length > 0 && values.filter((value) => parseNumber(value, decimal) !== null).length / values.length >= 0.8;
   });
   return {
     totalCells,
@@ -143,13 +163,15 @@ export function aggregateBy(records, dimension, measure) {
     .slice(0, 10);
 }
 
-export function serializeCsv(headers, records) {
+export function serializeCsv(headers, records, delimiter = ",") {
   const protectFormula = (value) => {
     const text = String(value ?? "");
+    // Um número negativo não é fórmula: escapá-lo viraria texto na planilha.
+    if (/^-[\d.,]+$/.test(text)) return text;
     return /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? `'${text}` : text;
   };
   const escape = (value) => `"${protectFormula(value).replace(/"/g, '""')}"`;
   return [headers, ...records.map((record) => headers.map((header) => record[header] ?? ""))]
-    .map((row) => row.map(escape).join(","))
+    .map((row) => row.map(escape).join(delimiter))
     .join("\r\n");
 }

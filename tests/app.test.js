@@ -80,5 +80,6 @@ test("serializes quoted CSV and neutralizes formula-leading values", () => {
     { cliente: 'Ana "A"', nota: "=1+1" },
     { cliente: "Bia", nota: "-10" },
   ]);
-  assert.equal(output, '"cliente","nota"\r\n"Ana ""A""","\'=1+1"\r\n"Bia","\'-10"');
+  assert.match(serializeCsv(["a"], [{ a: "-1+1" }]), /'-1\+1/);
+  assert.equal(output, '"cliente","nota"\r\n"Ana ""A""","\'=1+1"\r\n"Bia","-10"');
 });
