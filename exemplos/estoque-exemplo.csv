@@ -1,0 +1,9 @@
+sku;produto;categoria;quantidade;estoque_minimo;centro_distribuicao;preco_unitario
+SKU-001;Caixa de papelão média;Embalagens;420;100;CD Fictício Sul;4,50
+SKU-002;Fita adesiva transparente;Embalagens;85;120;CD Fictício Sul;3,20
+SKU-003;Etiqueta térmica 10x15;Expedição;1500;500;CD Fictício Norte;0,35
+SKU-004;Palete de madeira;Movimentação;64;40;CD Fictício Norte;38,00
+SKU-005;Filme stretch 500mm;Embalagens;37;60;CD Fictício Sul;52,90
+SKU-006;Luva de proteção (par);Segurança;210;80;CD Fictício Norte;12,75
+SKU-007;Caneta marcadora preta;Expedição;18;50;CD Fictício Sul;2,40
+SKU-008;Cinta de amarração;Movimentação;96;30;CD Fictício Norte;9,60
