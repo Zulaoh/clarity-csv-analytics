@@ -1,95 +1,93 @@
-# Clarity — analisar CSV de estoque sem enviar seus dados pra servidor
+# Clarity
 
-**A dor real:** você recebe um CSV de estoque ou movimentação — às vezes bagunçado, com colunas faltando ou valores estranhos — e precisa entender rápido o que tem ali. Só que jogar esse arquivo num site qualquer significa enviar dados da operação pra um servidor que você não controla. O Clarity resolve isso rodando **100% no seu navegador**: o arquivo é lido e analisado no seu computador, sem upload, sem login e sem servidor guardando seus dados.
+**Abra o CSV do estoque e veja o que falta, onde falta e quanto custa repor.** O arquivo é lido no seu navegador e não vai para lugar nenhum.
 
-**Quem usaria:** quem trabalha com estoque, logística ou operação e recebe planilha CSV de sistema, fornecedor ou outra área e precisa conferir totais, agrupar por categoria e achar problema de qualidade (campo vazio, número fora do padrão) antes de decidir qualquer coisa.
+**[Abrir o Clarity](https://zulaoh.github.io/clarity-csv-analytics/)** (já vem com um estoque fictício para experimentar)
 
-## Como usar (passo a passo, sem ajuda)
+![Filtro por categoria e depósito, e a comparação de valor em estoque](docs/demo.gif)
 
-1. Abra a página do projeto no navegador (ou baixe o repositório e abra o `index.html`).
-2. Arraste seu arquivo `.csv` pra área de importação — ou clique pra selecionar o arquivo. Nada é enviado: a leitura acontece localmente.
-3. Confira o resumo de qualidade: quantas linhas vieram, quantas células estão vazias e quais colunas foram reconhecidas como número.
-4. Escolha uma coluna de categoria (ex.: produto, depósito, transportadora) e uma de medida (ex.: quantidade, valor) pra ver os gráficos de barras e de linha.
-5. Use a busca e a ordenação da tabela pra investigar linhas específicas.
-6. Se quiser, exporte a visão filtrada em CSV — a exportação também é gerada no seu navegador.
+## O problema
 
-Sem arquivo em mãos? O projeto já abre com dados de demonstração fictícios pra você testar o fluxo antes de importar o seu.
+No fim do turno, o sistema exporta um CSV. Alguém precisa saber o que está abaixo do mínimo e o que comprar. As opções costumam ser montar uma tabela dinâmica na pressa ou subir dados da operação em um site desconhecido.
 
-## Exemplo com dados fictícios
+O Clarity responde isso ao abrir o arquivo. E mostra algo que a planilha não mostra sozinha: se outro depósito tem sobra do mesmo item, talvez não seja preciso comprar.
 
-Imagine um CSV inventado de movimentação:
+| Computador | Celular |
+| --- | --- |
+| ![Itens comparados à linha do mínimo, no computador](docs/desktop.png) | ![A mesma tela no celular](docs/celular.png) |
+
+## O que ele faz
+
+- **Compara cada item ao seu mínimo.** Todas as barras usam a mesma linha de referência, da falta mais grave para a mais leve.
+- **Acha sobra em outro depósito.** "CD Norte tem 190 acima do mínimo" aparece ao lado da falta.
+- **Compara depósitos.** Itens em falta e custo de reposição de cada um.
+- **Combina filtros.** Valores de uma coluna, faixa numérica, células vazias, busca e "só abaixo do mínimo". Os filtros valem para a tela toda e para as exportações.
+- **Exporta a reposição.** Um CSV com saldo, mínimo, quanto falta, custo e onde há sobra.
+- **Serve para outros CSVs.** Sem colunas de estoque, sobram a comparação por categoria, a tabela e a conferência de células vazias.
+
+### Números brasileiros
+
+`1.500` é mil e quinhentos em uma planilha brasileira e um e meio em uma americana. O Clarity decide pelos outros números do arquivo e, na dúvida, pelo separador `;`. Arquivos antigos em Windows-1252 também abrem com os acentos certos.
+
+## Privacidade que dá para conferir
+
+A página declara `connect-src 'none'` na [política de segurança](index.html). Com isso, o próprio navegador recusa conexões abertas por ela (`fetch`, XHR, WebSocket e `sendBeacon`). Para ver, abra o console na página e rode `fetch("https://example.com")`: a chamada é recusada.
+
+O arquivo não é salvo. Ao fechar a aba, ele some da memória.
+
+## Formato do arquivo
+
+CSV com cabeçalho, separado por vírgula, ponto e vírgula ou tabulação, com até 15 MB, 100.000 linhas e 200 colunas. Os nomes das colunas são reconhecidos em português e inglês, e podem ser trocados em **Sobre o arquivo**:
 
 ```csv
-produto,deposito,quantidade
-Caixa de papelão,CD Norte,120
-Fita adesiva,CD Norte,45
-Caixa de papelão,CD Sul,80
-Etiqueta térmica,CD Sul,
+produto;deposito;quantidade;estoque_minimo;preco_unitario
+Fita adesiva;CD Sul;45;120;3,20
+Fita adesiva;CD Norte;310;120;3,20
 ```
 
-Ao importar, você veria de cara: 4 linhas, 1 célula vazia (a quantidade da etiqueta) e, agrupando por `deposito` somando `quantidade`, CD Norte com 165 e CD Sul com 80 — sem precisar montar fórmula nenhuma.
+Este exemplo mostra uma falta de 75 fitas no CD Sul, R$ 240,00 para repor e 190 de sobra no CD Norte. Há outro arquivo pronto em [`exemplos/estoque-exemplo.csv`](exemplos/estoque-exemplo.csv).
 
-## Um caso de logística
+## Rodar no seu computador
 
-Pense em quem confere o estoque no fim do turno: o sistema exporta um CSV de movimentação do dia e a pessoa precisa saber quanto saiu de cada depósito e se algum item ficou sem quantidade lançada. Em vez de subir esse arquivo num serviço online (expondo dados da operação) ou montar tabela dinâmica na pressa, ela abre o Clarity, arrasta o CSV, agrupa por depósito, filtra os itens com campo vazio e exporta só o recorte que precisa mandar pra próxima área. Tudo local, no computador dela.
+Precisa do [Node.js](https://nodejs.org/) 22 ou mais novo.
 
----
+```bash
+git clone https://github.com/Zulaoh/clarity-csv-analytics.git
+cd clarity-csv-analytics
+npm start
+```
 
-## Sobre o projeto
+Abra <http://127.0.0.1:8000>. O comando usa o `http-server`, baixado pelo `npx` na primeira vez. Qualquer servidor de arquivos estáticos funciona. Abrir o `index.html` direto do disco não funciona, porque os navegadores não carregam módulos JavaScript de `file://`.
 
-**CSV analytics, made clear.** Clarity is a privacy-first data exploration workspace that turns a spreadsheet into an interactive dashboard in seconds. Import a CSV, inspect its quality, discover patterns and export the slice you need — all in your browser.
+## Estrutura
 
-![Clarity dashboard preview](docs/dashboard-preview.svg)
+| Arquivo | Papel |
+| --- | --- |
+| `csv.js` | Leitura e escrita de CSV, números e perfil das colunas |
+| `stock.js` | Mínimos, sobras, depósitos, filtros e comparação |
+| `app.js` | Estado e desenho da página |
+| `demo.js` | O estoque fictício da abertura |
 
-## Features
+Não há build nem dependências de execução. `csv.js` e `stock.js` não tocam na página, então os testes usam o mesmo código que ela.
 
-- **Instant CSV import** with drag-and-drop, quoted-field handling, and automatic comma, semicolon, or tab delimiter detection.
-- **Interactive analysis** with configurable category and measure, plus bar and line charts.
-- **Data quality profiling** with completeness score, missing-cell count, and numeric-column detection.
-- **Search, sort, and paginate** through records with a responsive data table.
-- **Export your view** as a CSV, including active search filters.
-- **Safer spreadsheet exports** escape formula-leading cell values to help prevent CSV formula injection.
-- **Privacy by design:** all parsing, analysis, and export happen locally in your browser; file contents are never stored or transmitted.
-- **Accessible UI** with keyboard-friendly controls, clear focus styles, labels, and status announcements.
-- **Useful demo data** available immediately, so the dashboard is ready to explore before importing a file.
-
-## Run locally
-
-No build step or dependencies required.
-
-1. Clone the repository.
-2. Open `index.html` in a modern browser, or serve the folder locally:
-
-   ```bash
-   python -m http.server 8000
-   ```
-
-3. Visit [http://localhost:8000](http://localhost:8000).
-
-## Architecture
-
-- `csv.js` contains the pure CSV parser, number normalization, data profiling, aggregation, and safe export utilities.
-- `app.js` owns the dashboard state, DOM rendering, interactions, and local file handling.
-- `styles.css` and `index.html` provide the responsive, accessible interface without a build pipeline or external runtime dependencies.
-
-## CSV format
-
-Clarity expects a header row and supports UTF-8 CSVs, quoted values, escaped quotes, and comma, semicolon, or tab-separated files. Files up to 15 MB are accepted. For privacy and responsiveness, very large files should be sampled before import.
-
-## Tests
-
-The JavaScript logic is covered by Node.js 18+'s built-in test runner and needs no test dependencies:
+## Testes
 
 ```bash
 npm test
 ```
 
-## Technology
+Cobre o leitor de CSV, os formatos de número, a proteção contra fórmulas na exportação, as regras de estoque, os filtros e a ida e volta do relatório de reposição.
 
-- Semantic HTML, modern CSS, and vanilla JavaScript (ES modules)
-- SVG data visualizations rendered locally
-- Node.js built-in test runner for the pure data utilities
+## Próximos passos
 
-## License
+- Lembrar as colunas escolhidas para arquivos com o mesmo cabeçalho.
+- Comparar dois arquivos e mostrar o que mudou no saldo.
+- Mover a leitura para um Web Worker, para arquivos grandes não travarem a tela.
 
-MIT. See [LICENSE](LICENSE).
+## Contribuir
+
+O mais útil é um CSV que o Clarity leu errado. [Abra uma issue](https://github.com/Zulaoh/clarity-csv-analytics/issues/new) com o cabeçalho e duas ou três linhas de dados inventados que mostrem o problema. Para mudar código, rode `npm test` antes do pull request.
+
+## Licença
+
+[MIT](LICENSE). As fontes Geist e Geist Mono têm a licença em [`fonts/OFL.txt`](fonts/OFL.txt).
