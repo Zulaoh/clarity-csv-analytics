@@ -1,12 +1,45 @@
-# Clarity
+# Clarity — analisar CSV de estoque sem enviar seus dados pra servidor
+
+**A dor real:** você recebe um CSV de estoque ou movimentação — às vezes bagunçado, com colunas faltando ou valores estranhos — e precisa entender rápido o que tem ali. Só que jogar esse arquivo num site qualquer significa enviar dados da operação pra um servidor que você não controla. O Clarity resolve isso rodando **100% no seu navegador**: o arquivo é lido e analisado no seu computador, sem upload, sem login e sem servidor guardando seus dados.
+
+**Quem usaria:** quem trabalha com estoque, logística ou operação e recebe planilha CSV de sistema, fornecedor ou outra área e precisa conferir totais, agrupar por categoria e achar problema de qualidade (campo vazio, número fora do padrão) antes de decidir qualquer coisa.
+
+## Como usar (passo a passo, sem ajuda)
+
+1. Abra a página do projeto no navegador (ou baixe o repositório e abra o `index.html`).
+2. Arraste seu arquivo `.csv` pra área de importação — ou clique pra selecionar o arquivo. Nada é enviado: a leitura acontece localmente.
+3. Confira o resumo de qualidade: quantas linhas vieram, quantas células estão vazias e quais colunas foram reconhecidas como número.
+4. Escolha uma coluna de categoria (ex.: produto, depósito, transportadora) e uma de medida (ex.: quantidade, valor) pra ver os gráficos de barras e de linha.
+5. Use a busca e a ordenação da tabela pra investigar linhas específicas.
+6. Se quiser, exporte a visão filtrada em CSV — a exportação também é gerada no seu navegador.
+
+Sem arquivo em mãos? O projeto já abre com dados de demonstração fictícios pra você testar o fluxo antes de importar o seu.
+
+## Exemplo com dados fictícios
+
+Imagine um CSV inventado de movimentação:
+
+```csv
+produto,deposito,quantidade
+Caixa de papelão,CD Norte,120
+Fita adesiva,CD Norte,45
+Caixa de papelão,CD Sul,80
+Etiqueta térmica,CD Sul,
+```
+
+Ao importar, você veria de cara: 4 linhas, 1 célula vazia (a quantidade da etiqueta) e, agrupando por `deposito` somando `quantidade`, CD Norte com 165 e CD Sul com 80 — sem precisar montar fórmula nenhuma.
+
+## Um caso de logística
+
+Pense em quem confere o estoque no fim do turno: o sistema exporta um CSV de movimentação do dia e a pessoa precisa saber quanto saiu de cada depósito e se algum item ficou sem quantidade lançada. Em vez de subir esse arquivo num serviço online (expondo dados da operação) ou montar tabela dinâmica na pressa, ela abre o Clarity, arrasta o CSV, agrupa por depósito, filtra os itens com campo vazio e exporta só o recorte que precisa mandar pra próxima área. Tudo local, no computador dela.
+
+---
+
+## Sobre o projeto
 
 **CSV analytics, made clear.** Clarity is a privacy-first data exploration workspace that turns a spreadsheet into an interactive dashboard in seconds. Import a CSV, inspect its quality, discover patterns and export the slice you need — all in your browser.
 
 ![Clarity dashboard preview](docs/dashboard-preview.svg)
-
-## Why Clarity
-
-Analysts and product teams routinely receive CSVs before they have access to a full BI stack. Clarity helps answer the first questions immediately: What is in this file? Is it complete? Which groups stand out? It is useful from the first click, and it never uploads your data.
 
 ## Features
 
