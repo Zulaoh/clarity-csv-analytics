@@ -1,10 +1,18 @@
 import { defineConfig } from "@playwright/test";
 
+// Cada navegador tem o próprio servidor, com um banco em memória: um não vê os pedidos do outro.
+const navegadores = ["chromium", "firefox", "webkit"].map((nome, i) => ({ nome, porta: 8111 + i }));
+
 export default defineConfig({
-  testDir: "e2e",
+  testDir: "testes/navegador",
   forbidOnly: Boolean(process.env.CI),
+  workers: 3,
   reporter: "list",
-  use: { baseURL: "http://127.0.0.1:8111", locale: "pt-BR", reducedMotion: "reduce" },
-  webServer: { command: "npx http-server -s -c-1 -a 127.0.0.1 -p 8111 .", url: "http://127.0.0.1:8111" },
-  projects: ["chromium", "firefox", "webkit"].map((browserName) => ({ name: browserName, use: { browserName } })),
+  use: { locale: "pt-BR", timezoneId: "America/Sao_Paulo", reducedMotion: "reduce" },
+  webServer: navegadores.map(({ porta }) => ({
+    command: "node servidor/index.js --demonstracao",
+    url: `http://127.0.0.1:${porta}`,
+    env: { PORT: String(porta), CLARITY_BANCO: ":memory:" },
+  })),
+  projects: navegadores.map(({ nome, porta }) => ({ name: nome, use: { browserName: nome, baseURL: `http://127.0.0.1:${porta}` } })),
 });
