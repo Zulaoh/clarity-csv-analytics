@@ -1,0 +1,5 @@
+numero_pedido;fornecedor;sku;descricao;unidade;quantidade
+7101;Fornecedor Fictício Sul;CX-A;Caixa A;un;quinze
+7101;Fornecedor Fictício Sul;CX-B;Caixa B;caixote;20
+7101;Fornecedor Fictício Sul;FT-C;Fita C;un;100
+7101;Fornecedor Fictício Sul;FT-C;Fita C;un;50

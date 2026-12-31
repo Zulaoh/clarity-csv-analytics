@@ -1,0 +1,6 @@
+numero_pedido;fornecedor;sku;descricao;unidade;quantidade
+7001;Fornecedor Fictício Sul;CX-A;Caixa A;un;15
+7001;Fornecedor Fictício Sul;CX-B;Caixa B;un;20
+7001;Fornecedor Fictício Sul;FT-C;Fita C;un;100
+7002;Químicos Fictícios;00123;Cola branca;kg;12,5
+7002;Químicos Fictícios;LV-P;Luva de proteção;par;80
