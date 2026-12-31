@@ -1,5 +1,6 @@
-import { parseCsv, parseNumber, profileData, serializeCsv } from "./csv.js";
+import { parseCsv, parseNumber, profileData, serializeCsv } from "../regras/csv.js";
 import { compare, compareDepots, countCoverable, detectRoles, filterRecords, findSurplus, restockReport, stockLevels } from "./stock.js";
+import { readText } from "../regras/arquivo.js";
 import { demoCsv, demoName } from "./demo.js";
 
 const PAGE = 10;
@@ -296,11 +297,6 @@ async function openFile(file) {
   } catch (error) {
     toast(error instanceof Error ? error.message : "Não consegui ler este arquivo.");
   }
-}
-/** Planilhas brasileiras antigas saem em Windows-1252, não em UTF-8. */
-async function readText(file) {
-  const bytes = await file.arrayBuffer();
-  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return new TextDecoder("windows-1252").decode(bytes); }
 }
 
 $("import-button").onclick = () => $("file-input").click();

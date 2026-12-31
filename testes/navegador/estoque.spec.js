@@ -6,7 +6,7 @@ const test = base.extend({
   page: async ({ page }, use) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto("/");
+    await page.goto("/estoque/");
     await expect(page.locator("#headline")).toContainText("abaixo do mínimo");
     await use(page);
     expect(errors).toEqual([]);

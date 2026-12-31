@@ -1,5 +1,5 @@
 // Regras de estoque, filtros e comparação. Sem DOM: tudo aqui roda nos testes.
-import { parseNumber } from "./csv.js";
+import { parseNumber } from "../regras/csv.js";
 
 const plain = (header) => header.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 

@@ -20,12 +20,17 @@ export function detectDelimiter(text) {
 export function parseCsv(text, delimiter = detectDelimiter(text)) {
   const input = String(text).replace(/^\uFEFF/, "");
   const rows = [];
+  // Linha do arquivo em que cada registro começa, para apontar erros onde a pessoa os encontra.
+  const lines = [];
+  let line = 1;
+  let rowLine = 1;
   let row = [];
   let field = "";
   let quoted = false;
 
   for (let index = 0; index < input.length; index += 1) {
     const character = input[index];
+    if (character === "\n" || (character === "\r" && input[index + 1] !== "\n")) line += 1;
     if (quoted) {
       if (character === '"' && input[index + 1] === '"') {
         field += '"';
@@ -42,10 +47,11 @@ export function parseCsv(text, delimiter = detectDelimiter(text)) {
       field = "";
     } else if (character === "\n" || character === "\r") {
       row.push(field);
-      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      if (row.some((value) => value.trim() !== "")) { rows.push(row); lines.push(rowLine); }
       row = [];
       field = "";
-      if (character === "\r" && input[index + 1] === "\n") index += 1;
+      if (character === "\r" && input[index + 1] === "\n") { index += 1; line += 1; }
+      rowLine = line;
     } else {
       field += character;
     }
@@ -53,7 +59,7 @@ export function parseCsv(text, delimiter = detectDelimiter(text)) {
 
   if (quoted) throw new Error("O arquivo termina com um campo entre aspas sem fechamento.");
   row.push(field);
-  if (row.some((value) => value.trim() !== "")) rows.push(row);
+  if (row.some((value) => value.trim() !== "")) { rows.push(row); lines.push(rowLine); }
 
   if (rows.length < 2) throw new Error("O CSV precisa de uma linha de cabeçalho e ao menos um registro.");
   const columnCount = Math.max(...rows.map((values) => values.length));
@@ -75,7 +81,8 @@ export function parseCsv(text, delimiter = detectDelimiter(text)) {
   const records = rows.slice(1).map((values) =>
     Object.fromEntries(headers.map((header, index) => [header, (values[index] || "").trim()])),
   );
-  return { headers, records, delimiter, decimal: detectDecimal(records, delimiter) };
+  const widths = rows.map((values) => values.length);
+  return { headers, records, delimiter, decimal: detectDecimal(records, delimiter), lines: lines.slice(1), widths: widths.slice(1), headerWidth: widths[0] };
 }
 
 /**

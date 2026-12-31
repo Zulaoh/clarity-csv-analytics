@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { parseCsv, parseNumber, profileData, serializeCsv } from "../csv.js";
-import { compare, compareDepots, countCoverable, detectRoles, filterRecords, findSurplus, restockReport, stockLevels } from "../stock.js";
-import { demoCsv } from "../demo.js";
+import { parseCsv, parseNumber, profileData, serializeCsv } from "../../publico/regras/csv.js";
+import { compare, compareDepots, countCoverable, detectRoles, filterRecords, findSurplus, restockReport, stockLevels } from "../../publico/estoque/stock.js";
+import { demoCsv } from "../../publico/estoque/demo.js";
 
 const open = (text) => {
   const data = parseCsv(text);

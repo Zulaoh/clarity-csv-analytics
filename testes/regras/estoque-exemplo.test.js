@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { aggregateBy, parseCsv, parseNumber } from "../csv.js";
+import { aggregateBy, parseCsv, parseNumber } from "../../publico/regras/csv.js";
 
 // Caso de logística: ler o CSV fictício de estoque que acompanha o projeto
 // (exemplos/estoque-exemplo.csv) do mesmo jeito que a tela lê um arquivo
 // enviado pela pessoa usuária.
-const texto = readFileSync(new URL("../exemplos/estoque-exemplo.csv", import.meta.url), "utf8");
+const texto = readFileSync(new URL("../../publico/exemplos/estoque-exemplo.csv", import.meta.url), "utf8");
 
 test("lê o CSV de estoque de exemplo (separador ; e decimais com vírgula)", () => {
   const { headers, records } = parseCsv(texto);

@@ -2,71 +2,7 @@
  * nav: file bar · signature: every item on one shared minimum line · states: demo, empty filter, no stock columns, error · rim: black, plus a derived paper mode
  * axes: dark/grotesk/warm · posture: quiet · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, a file with no stock columns opens on the comparison alone */
-@font-face { font-family: "Geist"; src: url("fonts/geist-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Geist"; src: url("fonts/geist-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-:root {
-  color-scheme: light dark;
-  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-section: 1.25rem; --text-answer: clamp(2rem, 4.6vw, 3.5rem);
-  --color-paper: light-dark(oklch(97.5% 0.006 80), oklch(11% 0.008 75));
-  --color-paper-2: light-dark(oklch(94% 0.008 80), oklch(15.5% 0.009 75));
-  --color-paper-3: light-dark(oklch(89% 0.01 80), oklch(22% 0.01 75));
-  --color-ink: light-dark(oklch(18% 0.01 75), oklch(94% 0.01 80));
-  --color-muted: light-dark(oklch(45% 0.014 75), oklch(70% 0.012 80));
-  --color-rule: light-dark(oklch(84% 0.012 80), oklch(27% 0.01 78));
-  --color-control: light-dark(oklch(58% 0.014 78), oklch(50% 0.012 78));
-  --color-accent: light-dark(oklch(57% 0.18 42), oklch(72% 0.17 45));
-  --color-accent-text: light-dark(oklch(49% 0.16 42), oklch(76% 0.15 48));
-  --color-accent-ink: light-dark(oklch(98.5% 0.008 60), oklch(13% 0.02 45));
-  --color-accent-2: light-dark(oklch(52% 0.13 250), oklch(74% 0.12 250));
-  --color-series-3: light-dark(oklch(32% 0.012 75), oklch(88% 0.012 80));
-  --color-series-4: light-dark(oklch(66% 0.014 78), oklch(52% 0.012 78));
-  --color-focus: light-dark(oklch(52% 0.13 250), oklch(80% 0.12 250));
-  --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-figures: "Geist Mono", ui-monospace, monospace;
-  --hair: 1px solid var(--color-rule);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms; --dur-long: 420ms;
-}
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-
-*, *::before, *::after { box-sizing: border-box; }
-html, body { overflow-x: clip; }
-html { scrollbar-color: var(--color-control) var(--color-paper); caret-color: var(--color-accent); }
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
-::selection { background: var(--color-accent); color: var(--color-accent-ink); }
-h1, h2, p, ol, ul { margin: 0; padding: 0; min-width: 0; }
-ol, ul { list-style: none; }
-h1, h2, strong { font-weight: 500; }
-h1 { font-size: var(--text-answer); line-height: 1.05; letter-spacing: -0.035em; overflow-wrap: break-word; text-wrap: balance; }
-h2 { font-size: var(--text-section); line-height: 1.2; letter-spacing: -0.015em; }
-small { font-size: var(--text-xs); }
-a { color: inherit; text-underline-offset: 0.2em; }
-a:hover { color: var(--color-accent-text); }
-[hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: var(--space-md); top: -80px; z-index: 10; padding: var(--space-sm); background: var(--color-ink); color: var(--color-paper); }
-.skip:focus { top: var(--space-xs); }
-
-button, input, select { font: 500 var(--text-sm)/1.2 var(--font-body); color: inherit; border-radius: 0; }
-button, select, input:not([type="checkbox"]) { min-height: 40px; border: 1px solid var(--color-control); background: var(--color-paper); }
-button { padding: 0 var(--space-md); cursor: pointer; white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-button:hover { background: var(--color-paper-3); }
-button:active { background: var(--color-ink); color: var(--color-paper); }
-button:disabled { background: var(--color-paper-2); border-color: var(--color-rule); color: var(--color-muted); cursor: not-allowed; opacity: 0.55; }
-.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
-.quiet { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 0.2em; }
-.square { width: 40px; padding: 0; display: grid; place-items: center; }
-.square svg { width: 20px; height: 20px; display: block; }
-select { padding: 0 var(--space-xs); max-width: 100%; cursor: pointer; }
-select:hover, input:hover { border-color: var(--color-ink); }
-input:not([type="checkbox"]) { width: 100%; padding: 0 var(--space-sm); font-weight: 400; font-size: 1rem; }
-input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--color-accent); }
-::placeholder { color: var(--color-muted); opacity: 1; }
-.check { display: flex; align-items: center; gap: var(--space-xs); min-height: 40px; font-weight: 500; font-size: var(--text-sm); cursor: pointer; }
+@import "../base.css";
 
 .bar, main, footer { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: clamp(var(--space-md), 3.4vw, var(--space-xl)); }
 .bar { display: flex; align-items: center; gap: var(--space-xs); padding-block: var(--space-sm); }
@@ -191,7 +127,4 @@ footer p { flex: 1 1 320px; }
   .chart p { grid-template-columns: minmax(0, 1fr) 112px; }
   .file-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .roles { grid-template-columns: 1fr 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

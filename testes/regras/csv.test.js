@@ -8,7 +8,7 @@ import {
   parseNumber,
   profileData,
   serializeCsv,
-} from "../csv.js";
+} from "../../publico/regras/csv.js";
 
 test("detects a delimiter without counting delimiters inside quoted headers", () => {
   assert.equal(detectDelimiter('"Produto, nome";Quantidade;Preço'), ";");
