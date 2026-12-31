@@ -11,3 +11,5 @@ coverage/
 __pycache__/
 test-results/
 playwright-report/
+dados/
+_site/

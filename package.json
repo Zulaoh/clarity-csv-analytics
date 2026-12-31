@@ -1,21 +1,25 @@
 {
   "name": "clarity-csv-analytics",
-  "version": "2.0.0",
-  "private": false,
+  "version": "3.0.0",
+  "private": true,
   "type": "module",
-  "description": "Lê um CSV de estoque no navegador e mostra o que está abaixo do mínimo, em qual depósito e quanto custa repor",
+  "description": "Conferência de recebimento de mercadorias: compara o pedido com o que chegou, registra divergências e guarda o histórico",
   "scripts": {
-    "start": "npx --yes http-server -c-1 -a 127.0.0.1 -p 8000 .",
-    "test": "node --test \"tests/*.test.js\"",
-    "test:browser": "playwright test"
+    "start": "node servidor/index.js",
+    "demo": "node servidor/index.js --demonstracao",
+    "backup": "node servidor/backup.js",
+    "test": "node --test \"testes/**/*.test.js\"",
+    "test:navegador": "playwright test"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.66.1",
-    "http-server": "^14.1.1"
+    "@playwright/test": "^1.66.1"
   }
 }
