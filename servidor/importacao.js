@@ -1,4 +1,5 @@
 import { lerPedidos, lerProdutos } from "../publico/regras/importacao.js";
+import { UNIDADES } from "../publico/regras/quantidade.js";
 import { transacao } from "./banco.js";
 import { Falha, validar } from "./falha.js";
 import { registrar } from "./historico.js";
@@ -11,7 +12,7 @@ const texto = (dados) => {
 function conferirCatalogo(db, itens, erros) {
   for (const item of itens) {
     const produto = buscarProduto(db, item.sku);
-    if (produto && item.unidade && produto.unidade !== item.unidade) erros.push({ linha: item.linha, mensagem: `O SKU ${item.sku} está cadastrado em "${produto.unidade}", não em "${item.unidade}".` });
+    if (produto && UNIDADES[item.unidade] && produto.unidade !== item.unidade) erros.push({ linha: item.linha, mensagem: `O SKU ${item.sku} está cadastrado em "${produto.unidade}", não em "${item.unidade}".` });
     item.novo = !produto;
   }
 }
