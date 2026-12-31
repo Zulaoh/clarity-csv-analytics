@@ -8,8 +8,9 @@
     "start": "node servidor/index.js",
     "demo": "node servidor/index.js --demonstracao",
     "backup": "node servidor/backup.js",
+    "pagina": "node pagina/montar.js",
     "test": "node --test \"testes/**/*.test.js\"",
-    "test:navegador": "playwright test"
+    "test:navegador": "npm run pagina && playwright test"
   },
   "engines": {
     "node": ">=24"

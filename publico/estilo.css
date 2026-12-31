@@ -172,7 +172,7 @@ dialog .acoes { justify-content: end; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media print {
-  :root { color-scheme: light; }
+  :root, :root[data-theme] { color-scheme: light; }
   @page { margin: 14mm; }
   .topo, .avisos, .skip, .acoes, .nao-imprimir, .troca button, form.decisao { display: none !important; }
   main { padding: 0; max-width: none; }

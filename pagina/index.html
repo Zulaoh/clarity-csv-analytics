@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+    <meta name="description" content="Compare o pedido com o que chegou, produto por produto, e registre faltas, sobras e trocas. Teste a comparação aqui." />
+    <meta name="color-scheme" content="light dark" />
+    <title>Clarity Recebimento: compare o pedido com o que chegou</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="estilo.css" />
+    <link rel="stylesheet" href="pagina.css" />
+    <script type="module" src="pagina.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo">
+      <div class="faixa">
+        <a class="marca" href="./">Clarity <span>Recebimento</span></a>
+        <nav aria-label="Principal"><a href="estoque/">Análise de estoque</a><a href="https://github.com/Zulaoh/clarity-csv-analytics">Código no GitHub</a></nav>
+      </div>
+    </header>
+    <main id="conteudo">
+      <header class="cabecalho">
+        <div>
+          <h1>O total bate, mas a carga não</h1>
+          <p>Pediram 15 caixas A. Chegaram 14, mais um produto que ninguém pediu. São 15 volumes, e o recebimento está errado. O Clarity compara produto por produto.</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="titulo-teste">
+        <h2 id="titulo-teste">Mude o que chegou</h2>
+        <p class="aviso">Produtos fictícios. Esta página só mostra a comparação e não salva nada.</p>
+        <p class="placar" id="placar" role="status"></p>
+        <div id="comparacao"></div>
+        <p id="troca" class="troca" hidden></p>
+      </section>
+
+      <section aria-labelledby="titulo-sistema">
+        <h2 id="titulo-sistema">O sistema completo</h2>
+        <p>Tem pedidos, contagem em equipe, decisão do responsável, relatório e histórico. Os dados ficam em um banco SQLite no computador onde o servidor roda, por isso ele não funciona nesta página.</p>
+        <img class="gravacao" src="demo.gif" width="960" height="640" loading="lazy" alt="Gravação do sistema: contagem do pedido 4501, encerramento com três divergências e decisão do responsável." />
+        <p><a class="botao primary" href="https://github.com/Zulaoh/clarity-csv-analytics#como-executar">Como executar</a></p>
+      </section>
+    </main>
+  </body>
+</html>
