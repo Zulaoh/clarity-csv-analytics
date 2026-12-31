@@ -12,10 +12,13 @@ const LISTA = `SELECT p.id, p.numero, f.nome fornecedor, p.status, p.criado_em c
 export function listarPedidos(db, { busca = "", status = "" } = {}) {
   const termo = `%${String(busca).trim()}%`;
   // A busca também olha os produtos: quem está na doca às vezes só tem a caixa na mão.
-  return db.prepare(`${LISTA} WHERE (? = '' OR p.status = ?)
+  // "a_conferir" é a fila: tudo que ainda espera mercadoria, do mais antigo para o mais novo.
+  const fila = status === "a_conferir";
+  if (fila) status = "";
+  return db.prepare(`${LISTA} WHERE (? = '' OR p.status = ?) ${fila ? "AND p.status IN ('aguardando', 'parcialmente_recebido')" : ""}
       AND (p.numero LIKE ? OR f.nome LIKE ? OR EXISTS (SELECT 1 FROM pedido_itens i JOIN produtos d ON d.id = i.produto_id
         WHERE i.pedido_id = p.id AND (d.sku LIKE ? OR d.descricao LIKE ?)))
-      ORDER BY p.id DESC LIMIT 200`).all(status, status, termo, termo, termo, termo);
+      ORDER BY p.id ${fila ? "ASC" : "DESC"} LIMIT 200`).all(status, status, termo, termo, termo, termo);
 }
 
 /** Itens com o que ainda falta chegar: só conferências aceitas abatem o saldo. */

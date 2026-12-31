@@ -170,6 +170,29 @@ test("filtros ficam no endereço e funcionam ao recarregar", async ({ entrar }) 
   await expect(pagina.getByLabel("Situação")).toHaveValue("reprovada");
 });
 
+test("sair da tela descarta a busca pendente e fecha o diálogo", async ({ entrar }) => {
+  const pagina = await entrar("ana");
+  await pagina.goto("/#/pedidos");
+  await pagina.getByRole("searchbox").pressSequentially("4501");
+  await pagina.evaluate(() => { location.hash = "#/historico"; });
+  await expect(pagina.getByRole("heading", { name: "Histórico de conferências" })).toBeVisible();
+  await pagina.waitForTimeout(300);
+  await expect(pagina).toHaveURL(/#\/historico$/);
+  await pagina.goto("/#/pedidos/5");
+  await pagina.getByRole("button", { name: "Cancelar pedido" }).click();
+  await expect(pagina.getByRole("dialog")).toBeVisible();
+  await pagina.goBack();
+  await expect(pagina.getByRole("dialog")).toHaveCount(0);
+});
+
+test("pedido salvo cuja liberação falhou não é criado de novo", async ({ entrar }) => {
+  const pagina = await entrar("ana");
+  await pagina.route("**/liberar", (rota) => rota.abort());
+  await criarPedido(pagina, [["CX-A", "15"]]);
+  await expect(pagina.getByText(/Ficou como rascunho/)).toBeVisible();
+  await expect(pagina.getByRole("button", { name: "Liberar para conferência" })).toBeVisible();
+});
+
 for (const colorScheme of ["light", "dark"]) {
   test(`acessibilidade e largura de celular, tema ${colorScheme}`, async ({ entrar }) => {
     test.slow();

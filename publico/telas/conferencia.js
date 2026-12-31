@@ -48,7 +48,7 @@ export async function telaConferencia({ usuario, parametros: [id], aoSair, recar
     const inesperados = atual.itens.filter((item) => item.situacao === "nao_solicitado");
     const podeAssociar = aberta && inesperados.some((item) => faltas.some((falta) => falta.unidade === item.unidade));
     partes.trocas.replaceChildren(...[
-      ...atual.trocas.map((troca) => el("p", { class: "troca confirmada" }, el("span", {}, el("strong", {}, "Troca confirmada: "), `${formatarQuantidade(troca.quantidade)} de ${nomeDe(troca.recebidoId)} no lugar de ${nomeDe(troca.esperadoId)}. ${troca.motivo} (${troca.usuario})`),
+      ...atual.trocas.map((troca) => el("p", { class: "troca confirmada" }, el("span", {}, el("strong", {}, "Troca confirmada: "), `${formatarQuantidade(troca.quantidade)} de ${troca.recebido} no lugar de ${troca.esperado}. ${troca.motivo} (${troca.usuario})`),
         aberta && el("button", { type: "button", class: "quiet", onclick: (evento) => ocupar(evento.currentTarget, async () => mostrar(await api("DELETE", `/conferencias/${id}/trocas/${troca.id}`))) }, "Desfazer"))),
       ...atual.sugestoes.map((pista) => el("p", { class: "troca" }, el("span", {}, `${nomeDe(pista.recebidoId)} pode ter vindo no lugar de ${nomeDe(pista.esperadoId)}?`), el("button", { type: "button", onclick: () => associar(faltas, inesperados, pista) }, "Associar como troca"))),
       podeAssociar && !atual.sugestoes.length && !atual.trocas.length && el("p", { class: "troca" }, el("span", {}, "Um produto veio no lugar de outro?"), el("button", { type: "button", onclick: () => associar(faltas, inesperados) }, "Associar troca")),

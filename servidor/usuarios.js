@@ -68,15 +68,15 @@ const erros = new Map();
 export async function entrar(db, { login, senha }) {
   login = String(login ?? "").trim().toLowerCase();
   const registro = erros.get(login);
-  if (registro?.total >= TENTATIVAS && Date.now() - registro.ultimo < ESPERA_MS) throw new Falha(429, "Muitas tentativas. Espere um minuto.");
+  const total = registro && Date.now() - registro.ultimo < ESPERA_MS ? registro.total : 0;
+  if (total >= TENTATIVAS) throw new Falha(429, "Muitas tentativas. Espere um minuto.");
+  // Conta antes de verificar a senha: tentativas simultâneas não escapam do limite.
+  if (erros.size > 1000) erros.clear();
+  erros.set(login, { total: total + 1, ultimo: Date.now() });
   const usuario = db.prepare("SELECT * FROM usuarios WHERE login = ? AND ativo = 1").get(login);
   // Compara com um hash qualquer quando o usuário não existe, para o tempo de resposta não revelar isso.
   const confere = await senhaConfere(senha, usuario?.senha_hash ?? `00:${"0".repeat(64)}`);
-  if (!usuario || !confere) {
-    if (erros.size > 1000) erros.clear();
-    erros.set(login, { total: (registro && Date.now() - registro.ultimo < ESPERA_MS ? registro.total : 0) + 1, ultimo: Date.now() });
-    throw new Falha(401, "Usuário ou senha incorretos.");
-  }
+  if (!usuario || !confere) throw new Falha(401, "Usuário ou senha incorretos.");
   erros.delete(login);
   const token = randomBytes(32).toString("hex");
   const validade = DURACAO_HORAS * 3_600_000;

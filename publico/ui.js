@@ -69,6 +69,9 @@ export function tabela(titulo, colunas, linhas, { vazio = "Nada por aqui.", clas
       el("td", { role: "cell", class: colunas[i].numero && "numero", "data-rotulo": colunas[i].titulo }, celula))))));
 }
 
+/** As listas do servidor param em 200 linhas. */
+export const avisoDeLimite = (lista) => (lista.length === 200 ? el("p", { class: "vazio" }, "Mostrando 200 resultados. Use a busca e os filtros para achar os outros.") : "");
+
 export const historico = (linhas, comPedido = false) => (linhas.length
   ? el("ol", { class: "historico" }, linhas.map((linha) => el("li", {},
       el("span", {}, linha.conferenciaId && comPedido ? el("a", { href: `#/conferencias/${linha.conferenciaId}` }, linha.descricao) : linha.pedidoId && comPedido ? el("a", { href: `#/pedidos/${linha.pedidoId}` }, linha.descricao) : linha.descricao),

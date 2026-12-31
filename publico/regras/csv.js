@@ -89,7 +89,7 @@ export function parseCsv(text, delimiter = detectDelimiter(text)) {
  * "1.500" é mil e quinhentos em uma planilha brasileira e um e meio em uma americana.
  * A resposta vem dos valores sem ambiguidade do próprio arquivo; sem nenhum, ";" indica vírgula decimal.
  */
-function detectDecimal(records, delimiter) {
+export function detectDecimal(records, delimiter) {
   let comma = false;
   let dot = false;
   for (const record of records) {
@@ -115,8 +115,9 @@ export function parseNumber(value, decimal) {
     .replace(/[\s\u00a0]/g, "");
   if (!/^[+-]?[\d.,]+$/.test(text) || !/\d/.test(text)) return null;
 
-  if (decimal === "," && /^[+-]?\d{1,3}(\.\d{3})+$/.test(text)) text = text.replaceAll(".", "");
-  if (decimal === "." && /^[+-]?\d{1,3}(,\d{3})+$/.test(text)) text = text.replaceAll(",", "");
+  // Grupo que começa com zero nunca é milhar: 0.125 é um oitavo, não cento e vinte e cinco.
+  if (decimal === "," && /^[+-]?(?!0)\d{1,3}(\.\d{3})+$/.test(text)) text = text.replaceAll(".", "");
+  if (decimal === "." && /^[+-]?(?!0)\d{1,3}(,\d{3})+$/.test(text)) text = text.replaceAll(",", "");
   const lastComma = text.lastIndexOf(",");
   const lastDot = text.lastIndexOf(".");
   if (lastComma >= 0 && lastDot >= 0) {

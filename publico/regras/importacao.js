@@ -1,4 +1,4 @@
-import { parseCsv } from "./csv.js";
+import { detectDecimal, parseCsv } from "./csv.js";
 import { UNIDADES, lerQuantidade, normalizarSku } from "./quantidade.js";
 
 const COLUNAS = {
@@ -36,7 +36,9 @@ function abrir(texto, obrigatorias) {
     if (!valor("descricao")) erro("A descrição está vazia.");
     return { linha, erro, valor, item: { linha, sku, descricao: valor("descricao"), unidade } };
   });
-  return { linhas, erros, decimal: csv.decimal };
+  // Só a coluna de quantidade decide: "Etiqueta 10.5" na descrição não diz nada sobre "1.500" kg.
+  const decimal = colunas.quantidade && detectDecimal(csv.records.map((registro) => ({ quantidade: registro[colunas.quantidade] })), csv.delimiter);
+  return { linhas, erros, decimal };
 }
 
 export function lerProdutos(texto) {
@@ -58,7 +60,11 @@ export function lerPedidos(texto) {
     if (!numero) erro("O número do pedido está vazio.");
     if (!fornecedor) erro("O fornecedor está vazio.");
     if (UNIDADES[item.unidade]) {
-      try { item.quantidade = lerQuantidade(valor("quantidade"), item.unidade, decimal); } catch (falha) { erro(falha.message); }
+      try {
+        const texto = valor("quantidade");
+        if (!decimal && UNIDADES[item.unidade].fracao && /^(?!0)\d{1,3}[.,]\d{3}$/.test(texto)) throw new Error(`"${texto}" é ambíguo: pode ser milhar ou fração. Separe o arquivo com ponto e vírgula ou escreva sem o separador de milhar.`);
+        item.quantidade = lerQuantidade(texto, item.unidade, decimal);
+      } catch (falha) { erro(falha.message); }
     }
     const chave = JSON.stringify([fornecedor.toLowerCase(), numero]);
     const pedido = pedidos.get(chave) ?? { numero, fornecedor, linha: item.linha, itens: [] };

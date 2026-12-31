@@ -147,3 +147,17 @@ test("dados de demonstração mostram cada status e não se repetem", async () =
   assert.equal(db.prepare("SELECT COUNT(*) total FROM pedidos").get().total, 7);
   db.close();
 });
+
+test("tentativas de senha simultâneas também respeitam o limite", async (t) => {
+  const { cliente } = await ligar(t);
+  const respostas = await Promise.all(Array.from({ length: 12 }, () => cliente()("POST", "/entrar", { login: "simultaneo", senha: "errada" })));
+  assert.deepEqual([401, 429].map((status) => respostas.filter((resposta) => resposta.status === status).length), [5, 7]);
+});
+
+test("a fila mostra o pedido mais antigo mesmo com centenas de pedidos novos", async (t) => {
+  const { entrar } = await ligar(t);
+  const bruno = await entrar("bruno");
+  await pedidoLiberado(bruno, "ANTIGO");
+  for (let i = 0; i < 201; i += 1) await bruno("POST", "/pedidos", { numero: `N${i}`, fornecedor: "Sul", itens: [{ sku: "CX-A", quantidade: "1" }] });
+  assert.deepEqual((await bruno("GET", "/pedidos?status=a_conferir")).corpo.map((pedido) => pedido.numero), ["ANTIGO"]);
+});

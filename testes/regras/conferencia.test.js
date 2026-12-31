@@ -78,6 +78,7 @@ test("só a decisão parcial mantém o saldo aberto; reprovar devolve o pedido �
 test("quantidades: formato brasileiro, fração só onde existe e valores inválidos", () => {
   assert.equal(lerQuantidade("1.500", "un"), 1_500_000);
   assert.equal(lerQuantidade("2,5", "kg"), 2500);
+  assert.equal(lerQuantidade("0.125", "kg"), 125);
   assert.equal(lerQuantidade("0,1", "kg") + lerQuantidade("0,2", "kg"), lerQuantidade("0,3", "kg"));
   for (const [texto, unidade, motivo] of [["", "un", /Informe/], ["abc", "un", /não é uma quantidade/], ["0", "un", /maior que zero/], ["-3", "un", /maior que zero/], ["2,5", "un", /não aceita fração/], ["1,2345", "kg", /três casas/], ["1e9", "un", /não é/], ["10000000", "un", /limite/]]) {
     assert.throws(() => lerQuantidade(texto, unidade), motivo, texto);

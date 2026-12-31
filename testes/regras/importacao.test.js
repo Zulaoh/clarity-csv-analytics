@@ -40,3 +40,10 @@ test("produto repetido no arquivo é erro", () => {
   const { erros } = lerProdutos("sku;descricao;unidade\na1;Caixa;un\nA1;Caixa;un\n");
   assert.match(erros[0].mensagem, /já apareceu na linha 2/);
 });
+
+test("só a coluna de quantidade define o separador decimal, e valor ambíguo é recusado", () => {
+  const { pedidos } = lerPedidos(`${cabecalho}1;Sul;A;Etiqueta 10.5;kg;1.500\n`);
+  assert.equal(pedidos[0].itens[0].quantidade, 1_500_000);
+  const { erros } = lerPedidos(`${cabecalho.replaceAll(";", ",")}1,Sul,A,Cola,kg,2.125\n`);
+  assert.match(erros[0].mensagem, /ambíguo/);
+});

@@ -34,6 +34,7 @@ async function navegar() {
   const vez = ++abertura;
   for (const limpar of sair) limpar();
   sair = [];
+  for (const caixa of document.querySelectorAll("dialog")) caixa.close();
   if (!sessao.usuario) return mostrar(telaEntrar(sessao, iniciar), "Entrar");
   const rota = rotaAtual();
   const [padrao, tela, titulo] = ROTAS.find(([teste]) => teste.test(rota)) ?? [];

@@ -18,8 +18,8 @@ function linhasDaConferencia(db, conferencia) {
   return comparar(esperados, recebidos, { encerrada: conferencia.status === "em_revisao" });
 }
 
-const trocasAtivas = (db, id) => db.prepare(`SELECT a.id, a.esperado_id esperadoId, a.recebido_id recebidoId, a.quantidade, a.motivo, u.nome usuario
-  FROM associacoes a JOIN usuarios u ON u.id = a.usuario_id WHERE a.conferencia_id = ? AND a.desfeita_em IS NULL ORDER BY a.id`).all(id);
+const trocasAtivas = (db, id) => db.prepare(`SELECT a.id, a.esperado_id esperadoId, a.recebido_id recebidoId, a.quantidade, a.motivo, u.nome usuario, e.sku esperado, r.sku recebido
+  FROM associacoes a JOIN usuarios u ON u.id = a.usuario_id JOIN produtos e ON e.id = a.esperado_id JOIN produtos r ON r.id = a.recebido_id WHERE a.conferencia_id = ? AND a.desfeita_em IS NULL ORDER BY a.id`).all(id);
 
 export function buscarConferencia(db, id) {
   const linha = db.prepare(`SELECT c.*, p.numero pedido, f.nome fornecedor, u.nome responsavel, d.nome decididaPor

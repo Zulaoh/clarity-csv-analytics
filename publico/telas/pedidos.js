@@ -1,19 +1,20 @@
 import { api } from "../api.js";
 import { STATUS_PEDIDO } from "../regras/conferencia.js";
 import { formatarQuantidade, normalizarSku } from "../regras/quantidade.js";
-import { avisar, cabecalho, campo, dataHora, el, historico, link, ocupar, pedirMotivo, plural, quantidade, seletorUnidade, statusConferencia, statusPedido, tabela } from "../ui.js";
+import { avisar, avisoDeLimite, cabecalho, campo, dataHora, el, historico, link, ocupar, pedirMotivo, plural, quantidade, seletorUnidade, statusConferencia, statusPedido, tabela } from "../ui.js";
 import { filtros } from "./filtros.js";
 
-export async function telaPedidos() {
+export async function telaPedidos({ aoSair }) {
   const resultado = el("div", { "aria-live": "polite" });
   const barra = await filtros({
     busca: "Buscar por número, fornecedor ou produto",
-    status: Object.entries(STATUS_PEDIDO),
+    status: [["a_conferir", "A conferir"], ...Object.entries(STATUS_PEDIDO)],
+    aoSair,
     aoMudar: async (consulta) => {
       const pedidos = await api("GET", `/pedidos?${consulta}`);
       return () => resultado.replaceChildren(tabela("Pedidos", [{ titulo: "Pedido" }, { titulo: "Fornecedor" }, { titulo: "Produtos", numero: true }, { titulo: "Situação" }, { titulo: "Criado em" }],
         pedidos.map((pedido) => ({ celulas: [link(pedido.numero, `#/pedidos/${pedido.id}`, ""), pedido.fornecedor, String(pedido.itens), statusPedido(pedido.status), dataHora(pedido.criadoEm)] })),
-        { vazio: "Nenhum pedido com esses filtros." }));
+        { vazio: "Nenhum pedido com esses filtros." }), avisoDeLimite(pedidos));
     },
   });
   return el("div", {}, cabecalho("Pedidos", null, link("Importar CSV", "#/importar/pedidos"), link("Novo pedido", "#/pedidos/novo", "botao primary")), barra, resultado);
@@ -101,8 +102,9 @@ export async function telaFormulario({ parametros: [id] }) {
     try {
       const corpo = { numero: numero.value, fornecedor: fornecedor.value, observacoes: observacoes.value, itens: [...itens.children].map((no) => no.ler()), versao: pedido?.versao };
       const salvo = await api(id ? "PUT" : "POST", id ? `/pedidos/${id}` : "/pedidos", corpo);
-      if (botao.value === "liberar") await api("POST", `/pedidos/${salvo.id}/liberar`, { versao: salvo.versao });
       avisar(`Pedido ${salvo.numero} salvo com ${plural(salvo.itens.length, "produto", "produtos")}.`);
+      // Já está salvo: se liberar falhar, a pessoa continua na tela do pedido em vez de criar outro.
+      if (botao.value === "liberar") await api("POST", `/pedidos/${salvo.id}/liberar`, { versao: salvo.versao }).catch((falha) => avisar(`Ficou como rascunho. ${falha.message}`, "erro"));
       location.hash = `#/pedidos/${salvo.id}`;
     } catch (falha) {
       erro.textContent = falha.message;
